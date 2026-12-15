@@ -1,12 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import styles from "./committeesGeneralCards.module.scss";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 export default function CommitteeCard({ name, icon, link }) {
   return (
     <div className={styles.card}>
       <div className={styles.cardTop}>
-        <img src={icon} alt={`${name} logo`} />
+        <CmsImage src={icon} alt={`${name} logo`} />
       </div>
       
       <div className={styles.cardBottom}>

@@ -7,7 +7,7 @@
 // data here — it reuses getCommittees() from ./committees so there isn't a
 // 4th copy of committee names/images floating around the codebase.
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 export const heroSlidesFallbackData = [
   {
@@ -63,7 +63,7 @@ export async function getHeroSlides() {
       throw new Error("No hero slides published yet");
     }
     return data.body.map((item) => ({
-      img: item.image?.[0]?.src,
+      img: cmsImage(item.image, IMAGE_WIDTHS.fullBleed),
       label: item.label,
       title: item.title,
       subtitle: item.subtitle,

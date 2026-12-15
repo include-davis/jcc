@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import styles from "./history.module.scss";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 const CAROUSEL_VISIBLE_COUNT = 3;
 
@@ -13,7 +14,8 @@ const NAVBAR_OFFSET = 140;
 export default function HistoryBody({ years }) {
   const [expandedYears, setExpandedYears] = useState({});
   const [carouselIndex, setCarouselIndex] = useState({});
-  const [scrollTargetYear, setScrollTargetYear] = useState(null);
+  // Year to scroll to once its section has expanded (set by "Learn More").
+  const scrollTargetYear = useRef(null);
   const yearItemRefs = useRef({});
 
   const toggleYear = (year) => {
@@ -31,18 +33,20 @@ export default function HistoryBody({ years }) {
 
   const handleLearnMore = (year) => {
     setExpandedYears((prev) => ({ ...prev, [year]: true }));
-    setScrollTargetYear(year);
+    scrollTargetYear.current = year;
   };
 
+  // Runs after the expanded section has rendered, so its position is final.
   useEffect(() => {
-    if (!scrollTargetYear) return;
-    const target = yearItemRefs.current[scrollTargetYear];
+    const year = scrollTargetYear.current;
+    if (!year) return;
+    scrollTargetYear.current = null;
+    const target = yearItemRefs.current[year];
     if (target) {
       const targetTop = target.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: targetTop - NAVBAR_OFFSET, behavior: 'smooth' });
     }
-    setScrollTargetYear(null);
-  }, [scrollTargetYear, expandedYears]);
+  }, [expandedYears]);
 
   return (
     <section id="our-past" className={styles.timelineSection}>
@@ -58,7 +62,7 @@ export default function HistoryBody({ years }) {
               {entry.side === 'left' && (
                 <div className={styles.entryCard}>
                   <p className={styles.entryYear}>{entry.year}</p>
-                  <img
+                  <CmsImage
                     src={entry.timelineImage}
                     alt={`JCC ${entry.year}`}
                     className={styles.entryImage}
@@ -71,7 +75,7 @@ export default function HistoryBody({ years }) {
               {entry.side === 'right' && (
                 <div className={styles.entryCard}>
                   <p className={styles.entryYear}>{entry.year}</p>
-                  <img
+                  <CmsImage
                     src={entry.timelineImage}
                     alt={`JCC ${entry.year}`}
                     className={styles.entryImage}
@@ -142,7 +146,7 @@ export default function HistoryBody({ years }) {
 
                       <div className={styles.carouselTrack}>
                         {entry.images.slice(index, index + CAROUSEL_VISIBLE_COUNT).map((img, i) => (
-                          <img
+                          <CmsImage
                             key={index + i}
                             src={img}
                             alt={`${entry.year} highlight ${index + i + 1}`}

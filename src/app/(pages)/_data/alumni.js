@@ -2,7 +2,7 @@
 // name (SHORT_TEXT), workplace (SHORT_TEXT), testimony (LONG_TEXT),
 // photo (MEDIA_LIST).
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 export const alumniFallbackData = [
   {
@@ -57,7 +57,7 @@ export async function getAlumni() {
       name: item.name,
       workplace: item.workplace,
       testimony: item.testimony,
-      image: item.photo?.[0]?.src,
+      image: cmsImage(item.photo, IMAGE_WIDTHS.avatar),
     }));
   } catch (e) {
     console.error(`Failed to fetch alumni: ${e.message}`);
@@ -83,7 +83,7 @@ export async function getAlumniHeroImages() {
     if (data.body.length === 0) {
       throw new Error("No alumni hero images published yet");
     }
-    return data.body.map((item) => item.image?.[0]?.src).filter(Boolean);
+    return data.body.map((item) => cmsImage(item.image, IMAGE_WIDTHS.hero)).filter(Boolean);
   } catch (e) {
     console.error(`Failed to fetch alumni hero images: ${e.message}`);
     return alumniHeroImagesFallbackData;

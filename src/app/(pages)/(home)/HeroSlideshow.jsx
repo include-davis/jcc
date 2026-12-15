@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import styles from "./home.module.scss";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 export default function HeroSlideshow({ slides }) {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -21,7 +22,7 @@ export default function HeroSlideshow({ slides }) {
           ))}
         </div>
 
-        <img src={slides[currentSlide].img} alt={slides[currentSlide].title} className={styles.image} />  {/* Uploading the background image */}
+        <CmsImage loading="eager" src={slides[currentSlide].img} alt={slides[currentSlide].title} className={styles.image} />  {/* Uploading the background image */}
         <img src="/gradient.svg" alt="" className={styles.gradient_overlay} />  {/* Uploading the gradient for background image */}
 
         {/*  Div element for the text, different padding for slide 2 and 4 to keep up the aesthetic

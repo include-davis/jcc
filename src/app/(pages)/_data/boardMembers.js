@@ -1,7 +1,7 @@
 // Maps to the "board_members" collection (see cms-schemas.md):
 // name/title/email (SHORT_TEXT), photo (MEDIA_LIST).
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 const GENERIC_BOARD_PHOTOS = [
   '/history_img_1.jpg', '/history_img_2.jpg', '/history_img_3.jpg', '/history_img_4.jpg',
@@ -34,7 +34,7 @@ export async function getBoardMembers() {
     }
     return data.body.map((item) => ({
       name: item.name,
-      photo: item.photo?.[0]?.src,
+      photo: cmsImage(item.photo, IMAGE_WIDTHS.avatar),
       role: item.title,
       email: item.email,
     }));

@@ -4,6 +4,7 @@ import HeroSlideshow from "./HeroSlideshow";
 import { LOGO_SRC, getSiteSettings } from "@/app/(pages)/_data/site";
 import { getHeroSlides } from "@/app/(pages)/_data/home";
 import { getCommittees } from "@/app/(pages)/_data/committees";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 export default async function Home() {
   const [slides, committees, { joinFormLink }] = await Promise.all([
@@ -65,7 +66,7 @@ export default async function Home() {
         <section className={styles.OurCommitteesBottomContent}>
           {committees.map((committee) => (
             <article className={styles.CommitteeItem} key={committee.link}>
-              <img
+              <CmsImage
                 className={styles.CommitteeIcon}
                 src={committee.icon}
                 alt="Committee logo"

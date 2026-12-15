@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./committees-intro.module.scss";
 import { DM_Sans, Khula } from 'next/font/google'
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -20,7 +21,7 @@ export default function CommitteesIntro({
   return (
     <div className={`${dmSans.className} ${styles.container}`}>
       <div className={styles.content}>
-        <img src={image} alt={title} className={styles.image} />
+        <CmsImage loading="eager" src={image} alt={title} className={styles.image} />
 
         <div className={styles.text}>
           <h2 className={`${styles.title}`}>{title}</h2>

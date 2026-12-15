@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./partner-cards.module.scss";
 import { DM_Sans, DM_Mono, Khula } from 'next/font/google'
 import { FaExternalLinkAlt } from "react-icons/fa";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -28,7 +29,7 @@ export default function PartnerCards({
   return (  
     <div className={`${styles.container} ${dmSans.className}`}>
       <div className={styles.content}>
-        <img src={image} alt={title} />
+        <CmsImage src={image} alt={title} />
         <h2>{title}</h2>
         <p className={`${dmMono.className} ${styles.committee}`}>{committee}</p>
         <p className={`${khula.className} ${styles.description}`} dangerouslySetInnerHTML={{ __html: description }} />

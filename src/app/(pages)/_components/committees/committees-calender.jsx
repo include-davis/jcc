@@ -6,21 +6,22 @@ import { IoLocationOutline } from 'react-icons/io5';
 import styles from "@/app/(pages)/committees/committees.module.scss";
 
 export default function UpcomingEvents({ calendarId }) {
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Events plus the calendar they were fetched for, so loading is derived:
+  // it's true until results for the current calendarId arrive.
+  const [result, setResult] = useState({ calendarId: null, events: [] });
   const [showAll, setShowAll] = useState(false);
 
-  useEffect(() => {
-    // No calendar configured for this committee yet (e.g. calendar_id not
-    // set on this committee in the CMS) — show "No upcoming events."
-    // rather than making a request that can't succeed.
-    if (!calendarId) {
-      setEvents([]);
-      setLoading(false);
-      return;
-    }
+  // No calendar configured for this committee yet (e.g. calendar_id not
+  // set on this committee in the CMS) — show "No upcoming events."
+  // rather than making a request that can't succeed.
+  const isCurrent = Boolean(calendarId) && result.calendarId === calendarId;
+  const loading = Boolean(calendarId) && !isCurrent;
+  const events = isCurrent ? result.events : [];
 
-    setLoading(true);
+  useEffect(() => {
+    if (!calendarId) return;
+
+    let cancelled = false;
     fetch(`/api/events?calendarId=${encodeURIComponent(calendarId)}`)
       .then(res => res.json())
       .then(data => {
@@ -35,10 +36,14 @@ export default function UpcomingEvents({ calendarId }) {
             : 'All day',
           location: event.location || 'TBD',
         }));
-        setEvents(formatted);
-        setLoading(false);
+        if (!cancelled) setResult({ calendarId, events: formatted });
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setResult({ calendarId, events: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [calendarId]);
 
   const visible = showAll ? events : events.slice(0, 2);
