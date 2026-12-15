@@ -100,20 +100,29 @@ export const committeesFallbackData = [
 ];
 
 // The CMS calendar_id field may hold a bare calendar ID ("abc@group.calendar.google.com")
-// or a Google Calendar link copied from the browser, which the Calendar API
-// won't accept as an ID. Handles:
-//   ...calendar/u/0?cid=<base64 of the ID>   (the "share" / add-calendar link)
-//   ...calendar/embed?src=<ID>               (the embed link)
+// or something copied from Google Calendar, which the Calendar API won't
+// accept as an ID. Handles:
+//   ...calendar/u/0?cid=<base64 of the ID>        (the "share" / add-calendar link)
+//   ...calendar/embed?src=<ID>                    (the public URL)
+//   <iframe src="...calendar/embed?src=<ID>..."> (the embed code)
+//   ...calendar/ical/<ID>/public/basic.ics       (the iCal address)
 // Returns null when nothing usable is set.
 export function toCalendarId(value) {
   if (typeof value !== "string" || !value.trim()) return null;
-  const raw = value.trim();
-  if (!raw.startsWith("http")) return raw;
+  let raw = value.trim();
+
+  // Embed code: pull the URL out of the iframe's src attribute.
+  const iframeSrc = raw.match(/src\s*=\s*["']([^"']+)["']/i);
+  if (iframeSrc) raw = iframeSrc[1].replace(/&amp;/g, "&");
+
+  if (!raw.startsWith("http")) return /\s|</.test(raw) ? null : raw;
+
   try {
-    const params = new URL(raw).searchParams;
-    const src = params.get("src");
+    const url = new URL(raw);
+    const src = url.searchParams.get("src");
     if (src) return src;
-    const cid = params.get("cid");
+
+    const cid = url.searchParams.get("cid");
     if (cid) {
       // cid is base64 (sometimes URL-safe, sometimes unpadded); a plain ID
       // containing "@" is also accepted as-is.
@@ -121,6 +130,9 @@ export function toCalendarId(value) {
       const decoded = Buffer.from(cid.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
       return decoded.includes("@") ? decoded : null;
     }
+
+    const ical = url.pathname.match(/\/calendar\/ical\/([^/]+)\//);
+    if (ical) return decodeURIComponent(ical[1]);
   } catch {
     // Not a parseable URL — fall through.
   }
