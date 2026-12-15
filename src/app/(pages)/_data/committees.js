@@ -4,7 +4,7 @@
 // correlated by the committee's key, since a nested repeater/relation field
 // type wasn't confirmed to exist in hearth).
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 export const committeesFallbackData = [
   {
@@ -99,6 +99,46 @@ export const committeesFallbackData = [
   },
 ];
 
+// The CMS calendar_id field may hold a bare calendar ID ("abc@group.calendar.google.com")
+// or something copied from Google Calendar, which the Calendar API won't
+// accept as an ID. Handles:
+//   ...calendar/u/0?cid=<base64 of the ID>        (the "share" / add-calendar link)
+//   ...calendar/embed?src=<ID>                    (the public URL)
+//   <iframe src="...calendar/embed?src=<ID>..."> (the embed code)
+//   ...calendar/ical/<ID>/public/basic.ics       (the iCal address)
+// Returns null when nothing usable is set.
+export function toCalendarId(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  let raw = value.trim();
+
+  // Embed code: pull the URL out of the iframe's src attribute.
+  const iframeSrc = raw.match(/src\s*=\s*["']([^"']+)["']/i);
+  if (iframeSrc) raw = iframeSrc[1].replace(/&amp;/g, "&");
+
+  if (!raw.startsWith("http")) return /\s|</.test(raw) ? null : raw;
+
+  try {
+    const url = new URL(raw);
+    const src = url.searchParams.get("src");
+    if (src) return src;
+
+    const cid = url.searchParams.get("cid");
+    if (cid) {
+      // cid is base64 (sometimes URL-safe, sometimes unpadded); a plain ID
+      // containing "@" is also accepted as-is.
+      if (cid.includes("@")) return cid;
+      const decoded = Buffer.from(cid.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+      return decoded.includes("@") ? decoded : null;
+    }
+
+    const ical = url.pathname.match(/\/calendar\/ical\/([^/]+)\//);
+    if (ical) return decodeURIComponent(ical[1]);
+  } catch {
+    // Not a parseable URL — fall through.
+  }
+  return null;
+}
+
 export async function getCommittees() {
   try {
     const res = await fetch(cmsUrl("committees"), { next: { tags: ["cms"] } });
@@ -114,11 +154,11 @@ export async function getCommittees() {
         id: item._id,
         key: item.key,
         name: item.name,
-        icon: item.icon?.[0]?.src,
-        page_img: item.page_img?.[0]?.src,
+        icon: cmsImage(item.icon, IMAGE_WIDTHS.avatar),
+        page_img: cmsImage(item.page_img, IMAGE_WIDTHS.avatar),
         link: `/committees/${item.key}`,
         description: item.description,
-        calendarId: item.calendar_id || null,
+        calendarId: toCalendarId(item.calendar_id),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
   } catch (e) {
@@ -141,7 +181,7 @@ export async function getCommittee(key) {
     }
     const pastEvents = data.body
       .filter((p) => p.committee_key === key)
-      .map((p) => ({ image: p.image?.[0]?.src, caption: p.caption }));
+      .map((p) => ({ image: cmsImage(p.image, IMAGE_WIDTHS.card), caption: p.caption }));
     if (pastEvents.length === 0) {
       throw new Error(`No past events published yet for ${key}`);
     }
@@ -195,7 +235,7 @@ export async function getCommitteeMembers(key) {
       .filter((m) => m.committee_key === key)
       .map((m) => ({
         name: m.name,
-        photo: m.photo?.[0]?.src,
+        photo: cmsImage(m.photo, IMAGE_WIDTHS.avatar),
         role: m.role || undefined,
         email: m.email || undefined,
         isLead: m.is_lead === "true" || m.is_lead === true,

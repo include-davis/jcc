@@ -5,7 +5,7 @@
 // additionalInfoData) keyed by the same year — merged here into one shape
 // so there's a single source of truth per year.
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 export const historyYearsFallbackData = [
   {
@@ -62,7 +62,7 @@ export async function getHistoryYears() {
       throw new Error("No history years published yet");
     }
     const photosByYear = (photosData.body || []).reduce((acc, p) => {
-      const src = p.image?.[0]?.src;
+      const src = cmsImage(p.image, IMAGE_WIDTHS.avatar);
       if (!src) return acc;
       (acc[p.year] ||= []).push(src);
       return acc;
@@ -74,7 +74,7 @@ export async function getHistoryYears() {
       .sort((a, b) => a.year.localeCompare(b.year))
       .map((item, index) => ({
         year: item.year,
-        timelineImage: item.timeline_image?.[0]?.src,
+        timelineImage: cmsImage(item.timeline_image, IMAGE_WIDTHS.card),
         side: index % 2 === 0 ? 'left' : 'right',
         description: item.description,
         images: photosByYear[item.year] || [],
@@ -103,7 +103,7 @@ export async function getHistoryHeroImages() {
     if (data.body.length === 0) {
       throw new Error("No history hero images published yet");
     }
-    return data.body.map((item) => item.image?.[0]?.src).filter(Boolean);
+    return data.body.map((item) => cmsImage(item.image, IMAGE_WIDTHS.hero)).filter(Boolean);
   } catch (e) {
     console.error(`Failed to fetch history hero images: ${e.message}`);
     return historyHeroImagesFallbackData;

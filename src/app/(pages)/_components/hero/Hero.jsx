@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./hero.module.scss";
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 const SLIDE_DURATION_MS = 5000;
 
@@ -48,10 +49,11 @@ export default function Hero({ title, description, buttons = [], tags = [], imag
         onMouseLeave={() => setPaused(false)}
       >
         {images.map((src, i) => (
-          <img
+          <CmsImage
             key={src + i}
             src={src}
             alt={imageAlt}
+            loading={i === 0 ? "eager" : "lazy"}
             className={`${styles.heroImage} ${i === index ? styles.heroImageActive : ""} ${paused && i === index ? styles.heroImageHovered : ""}`}
           />
         ))}

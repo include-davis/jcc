@@ -1,5 +1,6 @@
 import styles from "./alumniNews.module.scss";
 import { DM_Sans, Khula } from 'next/font/google'
+import CmsImage from "@/app/(pages)/_components/cmsImage/CmsImage";
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -16,7 +17,7 @@ export default function AlumniNews({ name, workplace, testimony, image }) {
     <div className={styles.container}>
       <div className={styles.card}>
         <div className={styles.title} style={dmSans.style}>
-          <img src={image} alt={name} />
+          <CmsImage src={image} alt={name} />
           <div className={styles.titleWords}>
             <h2 style={dmSans.style}>{name}</h2>
             <p style={khula.style}>{workplace}</p>

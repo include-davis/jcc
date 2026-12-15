@@ -2,7 +2,7 @@
 // main_image (MEDIA_LIST), title (SHORT_TEXT), website_link (SHORT_TEXT),
 // description (LONG_TEXT).
 
-import { cmsUrl } from "./cms";
+import { cmsUrl, cmsImage, IMAGE_WIDTHS } from "./cms";
 
 export const partnershipsFallbackData = [
   {
@@ -54,7 +54,7 @@ export async function getPartnerships() {
     }
     return data.body.map((item) => ({
       key: item._id,
-      image: item.main_image?.[0]?.src,
+      image: cmsImage(item.main_image, IMAGE_WIDTHS.logo),
       title: item.title,
       description: item.description,
       websiteLink: item.website_link,
@@ -83,7 +83,7 @@ export async function getPartnershipsHeroImages() {
     if (data.body.length === 0) {
       throw new Error("No partnerships hero images published yet");
     }
-    return data.body.map((item) => item.image?.[0]?.src).filter(Boolean);
+    return data.body.map((item) => cmsImage(item.image, IMAGE_WIDTHS.hero)).filter(Boolean);
   } catch (e) {
     console.error(`Failed to fetch partnerships hero images: ${e.message}`);
     return partnershipsHeroImagesFallbackData;
